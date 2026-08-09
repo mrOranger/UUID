@@ -1,36 +1,52 @@
 # UUID
 
 This document contains general information and notes about UUID, its working mechanism and historical concepts. UUID
-stands for Universally Unique Identifier, and represents a 128-bit long hexadecimal characters, grouped in 16 octects.
+stands for Universally Unique Identifier (also known as GUID = Globally Unique Identifier), and represents a 128-bit 
+long hexadecimal characters, grouped in 16 octects.
+
+UUID has been gained popularity in its usage for distributed systems and database primary key. In fact, using an
+incremental integer as primary keys, requires coordination between multiple generators for a distributed database. 
+
+However, many implementations of UUID have been delivered to solve design problems. In fact, considering the first
+version of UUID, its definition was based on MAC address of the hosting machine, then using the MAC address is not a 
+security best practice.
+
+## Format
 
 UUIDs may be represented in binary or decimal format. However, in common applications, it is represented using the
 hex-and-dash format, a string consisting of multiple groups in uppercase or lowercase hexadecimal characters, separated
 by a `-` symbol. In databases, this is the commonest format used to represent primary keys.
 
-The hex-and-dash format, is described in [RFC 9561](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-format) document,
-using the following ABNF (Augmented Backus-Naur Form):
+The hex-and-dash representation defines an UUID in the following way:
 
-```c
-UUID     = 4hexOctet "-"
-           2hexOctet "-"
-           2hexOctet "-"
-           2hexOctet "-"
-           6hexOctet
-hexOctet = HEXDIG HEXDIG
-DIGIT    = %x30-39
-HEXDIG   = DIGIT / "A" / "B" / "C" / "D" / "E" / "F"
+- 4 octects of hexadecimal characters.
+- 2 octects of hexadecimal characters.
+- 2 octects of hexadecimal characters.
+- 2 octects of hexadecimal characters.
+- 6 octects of hexadecimal characters.
+
+The following string in an example of this representation: `463db259-14a4-4f9a-b66a-fad013fe7618`.
+
+Some parts of an UUID are fixed, and represents the specification used for the creation of the code, and the actual
+version of the code itself. These two fields are known as: **version** field and **variant** field.
+
+- The version field corresponds to the four most significant bits of the sixth octect.
+- The variant field corresponds to the two most significant bits of the eighth octet.
+
+For example, an UUID version 4, created using the RFC9562 specification, is the following:
+
+```
+0  1  2  3    4  5    6  7    8  9    10 11 12 13 14 15
+7c c3 8a f1 - 4e 2d - 49 6a - b3 1c - 88 0e 5a 77 9d 42
 ```
 
-Notice that `DIGIT` is the hexadecimal representation of digits between `0-9` in ASCII code.
+- The four most significant bits of octect six, indicates the version of UUID code. Since four most significant bits
+  corresponds, exactly, to the first character of the hexadecimal sequence `49`. The version of the following UUID is
+  the fourth.
 
-This is a real UUID representation, described by the previous ABNF:
+- Moreover, the two most significant bits of the octect eight indicates the variant of the UUID. In our example,
+  only characters `8`, `9`, `a` or `b` indicates the variant RFC9562.
 
-```c
-f81d4fae-7dec-11d0-a765-00a0c91e6bf6
-```
-
-However, this is a familiar and human-readable representation of UUID. Practically, an UUID is just a 126-bit long code.
-In fact, in the next session we are going to analyze how an UUID is composed, using a 32-bit based chart.
 
 ## Versions
 
